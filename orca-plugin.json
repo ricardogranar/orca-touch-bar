@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "touch-bar",
   "name": "Touch Bar for Orca",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Orca on the MacBook Pro Touch Bar: one tap for a new worktree, agent or terminal, search and dictation, and a bar that follows the tab on screen and tells you which agents need you.",
   "author": {
     "name": "Ricardo Graña",

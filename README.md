@@ -20,7 +20,7 @@ Orca: see [Compatibility](#compatibility), and [Install](#install) for the detai
 A new worktree, a terminal and an agent with one tap each, a dictated prompt, the buttons changing with the tab
 on screen, and a Yes to an agent that asks.
 
-![Twenty seconds of the bar in use](docs/promo.gif)
+![Twenty seconds of the bar in use](https://raw.githubusercontent.com/ricardogranar/orca-touch-bar/assets/promo.gif)
 
 ## The contextual layout (default)
 
