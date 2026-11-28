@@ -50,17 +50,18 @@ center("MacBook Pro", W / 2, 354, attrs(15, .medium, rgb(0x8E8E93), kern: 0.6))
 
 // What is on the screen.
 if compat {
-    left(headline, 176, 92, attrs(72, .bold, .white, kern: -1.6))
-    left(sub, 180, 158, attrs(27, .regular, rgb(0xC7CBD6)))
+    left(headline, 176, 74, attrs(62, .bold, .white, kern: -1.4))
+    left(sub, 180, 128, attrs(24, .regular, rgb(0xC7CBD6)))
+    left("WORKS ON EVERY MACBOOK PRO WITH A TOUCH BAR THAT RUNS ORCA", 181, 180, attrs(15, .bold, rgb(0x8FB8FF), kern: 1.6))
     var x: CGFloat = 180
-    for chip in ["MacBook Pro 13″ M2 (2022)", "MacBook Pro 13″ M1 (2020)", "Intel MacBook Pro with Touch Bar (2017–2020)"] {
-        let a = attrs(19, .semibold, .white)
-        let w = (chip as NSString).size(withAttributes: a).width + 34
-        fill(R(x, 204, w, 40), 20, rgb(0xFFFFFF, 0.12)); stroke(R(x, 204, w, 40), 20, rgb(0xFFFFFF, 0.22))
-        center(chip, x + w / 2, 224, a)
+    for chip in ["13″ M2 · 2022", "13″ M1 · 2020", "13″ Intel · 2017–2020", "15″ Intel · 2017–2019", "16″ Intel · 2019"] {
+        let a = attrs(20, .semibold, .white)
+        let w = (chip as NSString).size(withAttributes: a).width + 36
+        fill(R(x, 202, w, 42), 21, rgb(0xFFFFFF, 0.12)); stroke(R(x, 202, w, 42), 21, rgb(0xFFFFFF, 0.22))
+        center(chip, x + w / 2, 223, a)
         x += w + 12
     }
-    left("macOS 13.4 or later, like Orca  ·  tested on macOS 26 Tahoe and macOS 27 Golden Gate  ·  free and open source", 182, 278, attrs(19, .regular, rgb(0x9CA3B4)))
+    left("macOS 13.4 or later, like Orca  ·  tested on macOS 26 Tahoe and macOS 27 Golden Gate  ·  free and open source", 182, 284, attrs(18, .regular, rgb(0x9CA3B4)))
 } else {
     left("TOUCH BAR FOR ORCA", 180, 70, attrs(18, .bold, rgb(0x8FB8FF), kern: 2.2))
     left(headline, 176, 138, attrs(64, .bold, .white, kern: -1.4))
