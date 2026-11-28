@@ -5,6 +5,8 @@ screen in Orca (an agent, a terminal, a diff, a browser tab) and shows the butto
 need you, and starts dictation with one tap. It appears by itself when Orca is the active app and gives the strip
 back when you switch away. Companion to [Orca Deck](https://github.com/ricardogranar/orca-deck).
 
+![Twenty seconds of the bar: a new worktree, terminal and agent with one tap each, a dictated prompt, the buttons following the tab on screen, and a Yes to an agent that asks](docs/promo.gif)
+
 ![A MacBook Pro keyboard with Orca on its Touch Bar](media/cover.jpg)
 
 ## The contextual layout (default)
