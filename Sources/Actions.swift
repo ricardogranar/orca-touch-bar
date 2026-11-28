@@ -18,6 +18,8 @@ enum Effect: Equatable {
     case search
     /// Opens a second row with these buttons (their ids), e.g. everything that can be created.
     case menu([String])
+    /// Deletes the worktree on screen, after asking on the bar.
+    case deleteWorktree
 }
 
 struct BarAction: Equatable {
@@ -44,7 +46,8 @@ private func A(_ id: String, _ title: String, _ symbol: String, _ effect: Effect
 let builtinActions: [BarAction] = [
     A("new", tr("Nuevo", "New"), "plus", .menu(["worktree.new", "agent.new", "terminal.new", "browser.new"])),
     A("worktree.new", "Worktree", "arrow.triangle.branch", .keys("cmd+n"), badge: "plus"),
-    A("worktree.delete", tr("Eliminar worktree", "Delete worktree"), "trash", .keys("cmd+shift+delete")),
+    // Not Orca's own shortcut (⇧⌘⌫): Orca only takes that one while the keyboard focus is in its sidebar.
+    A("worktree.delete", tr("Eliminar worktree", "Delete worktree"), "trash", .deleteWorktree),
     A("worktree.prev", tr("Worktree anterior", "Previous worktree"), "arrow.up", .keys("cmd+shift+up")),
     A("worktree.next", tr("Worktree siguiente", "Next worktree"), "arrow.down", .keys("cmd+shift+down")),
     A("agent.new", tr("Agente", "Agent"), "sparkles", .orca(["agent", "launch", "--agent", "{agent}", "--worktree", "{worktree}", "--focus"]), badge: "plus"),

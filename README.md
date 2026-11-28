@@ -47,9 +47,9 @@ After them come the buttons for the tab that is active in Orca:
 
 And on the right, always:
 
-- **Trash can**: deletes the worktree on screen. It runs Orca's own *Delete workspace* (⇧⌘⌫), so Orca asks before
-  deleting, unless you turned that off in Orca. It is not there on a repository's main checkout, which cannot be
-  deleted.
+- **Trash can**: deletes the worktree on screen, after asking. The bar says which worktree goes and how many
+  files with uncommitted changes go with it, and waits for **Delete** or **✕**; twelve seconds without an answer
+  is a no. The branch is kept. It is not there on a repository's main checkout, which cannot be deleted.
 - **Status**: one glyph and a number for your agents. Amber ● is how many need you, blue ◐ how many are
   working, green ✓ how many finished today. Tap it for the list.
 - **Microphone**: starts Orca's voice dictation.
@@ -69,6 +69,11 @@ doing, or the file or page.
 minute without typing and switches it off at 75 s, which is what talking instead of typing looks like to it.
 
 ![Dictating](docs/screenshots/dictating.png)
+
+**The trash can asks first**, and deletes through Orca's CLI. Orca's own shortcut for it (⇧⌘⌫) only works while
+the keyboard focus is in Orca's sidebar.
+
+![Delete the worktree?](docs/screenshots/delete.png)
 
 **The agent list** (tap the status): one pill per agent, most urgent first, with what it is doing. Tap a pill to
 jump to that agent in Orca; ✕ goes back.
@@ -166,7 +171,7 @@ In the menu bar icon: the layout, *Edit buttons*, and
   Orca. While Orca is closed it does nothing. *Quit* in this menu stops it until the next login, or until you
   open the app again.
 - **Accessibility permission**: buttons that type a shortcut or press an Orca menu item (dictation, search, new
-  worktree, Changes, the trash can…) need it, because Orca has no CLI command for them. The first tap asks. Buttons that go through the `orca` CLI need nothing.
+  worktree, Changes…) need it, because Orca has no CLI command for them. The first tap asks. Buttons that go through the `orca` CLI need nothing.
 
 ## Install
 
@@ -261,7 +266,7 @@ Every MacBook Pro with a Touch Bar that can run Orca. Orca itself needs macOS 13
   `OTB_MOCK=home OTB_FORCE=1 OTB_EXIT_AFTER=5 "build/Orca Touch Bar.app/Contents/MacOS/OrcaTouchBar"`
   - `OTB_MOCK`: `home`, `waiting`, `chat`, `many`, `empty`, `offline`.
   - `OTB_FOCUS`: `terminal`, `file`, `browser`, `other` (default: an agent). `OTB_LAYOUT=classic`,
-    `OTB_AGENTS=1`, `OTB_MENU=1` (the second row of `new`), `OTB_LANG=es|en`, `OTB_MAIN=1` (a main checkout: no trash can), `OTB_REC=1` (dictating), `OTB_WIDE=1|0` (full width or beside
+    `OTB_AGENTS=1`, `OTB_MENU=1` (the second row of `new`), `OTB_LANG=es|en`, `OTB_MAIN=1` (a main checkout: no trash can), `OTB_CONFIRM=3` (the question before deleting a worktree, with that many changed files), `OTB_REC=1` (dictating), `OTB_WIDE=1|0` (full width or beside
     the Control Strip, without touching the setting), `OTB_HIDE=1` (start hidden: Control Strip icon only).
 - `screencapture -b shot.png` takes a picture of the Touch Bar.
 - `dev/probe.swift` checks a Mac for the private calls the bar needs: `swiftc -O -o build/probe dev/probe.swift && build/probe`.

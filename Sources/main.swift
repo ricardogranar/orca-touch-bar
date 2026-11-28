@@ -59,6 +59,10 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSMenuDele
     var showingAgents = false       // contextual layout: the agent list is open
     var menu: [BarAction] = []      // the second row a button opened ("Nuevo"…)
     var subpageSince = Date.distantPast   // when the agent list or a menu was opened
+    /// The worktree the bar is asking about, kept as it was when the trash can was tapped: the one named in the
+    /// question is the one that goes, whatever is on screen by the time it is answered.
+    var deleting: (worktree: String, question: DeleteQuestion)?
+    var deletingSince = Date.distantPast
     var config = Config.load()
     var configStamp = Date.distantPast
     var signals: [DispatchSourceSignal] = []
@@ -211,6 +215,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSMenuDele
         }
         reloadConfigIfChanged()
         if mock == nil, !forced { leaveWithPlugin() }
+        // A question nobody answers is a no.
+        if deleting != nil, Date().timeIntervalSince(deletingSince) > 12 { cancelDelete() }
         // A list or menu left open goes back to the main bar by itself.
         if showingAgents || !menu.isEmpty, Date().timeIntervalSince(subpageSince) > 20 { showingAgents = false; menu = []; refresh() }
         // Reading the socket is nearly free; the CLI fallback starts a process each time, so it polls slower.
@@ -348,6 +354,7 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSMenuDele
         // or the repository's main checkout: nothing to delete.
         m.trash = snapshot.activeWorktree != nil && !snapshot.activeIsMain ? config.action("worktree.delete") : nil
         m.menu = env["OTB_MENU"] != nil ? menuButtons(of: config.action("new")) : menu
+        m.deleting = deleting?.question ?? env["OTB_CONFIRM"].map { DeleteQuestion(name: snapshot.activeName, changes: Int($0)) }
         view.render(m)
     }
 
@@ -468,6 +475,8 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSMenuDele
         switch a.effect {
         case .menu:
             break
+        case .deleteWorktree:
+            askDelete()
         case .dictate:
             dictate()
         case .search:
@@ -511,6 +520,54 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NSMenuDele
                 do { try p.run() } catch { log("shell \(a.id): \(error.localizedDescription)") }
             }
         }
+    }
+
+    /// Step one of deleting the worktree on screen: say which one and what goes with it, and ask.
+    func askDelete() {
+        guard let worktree = snapshot.activeWorktree, !snapshot.activeIsMain else { return }
+        let name = snapshot.activeName, path = snapshot.activePath
+        q.async {
+            // What `git worktree remove` refuses to throw away without being forced: changed and untracked files.
+            var changes: Int?
+            if let path = path, self.mock == nil, FileManager.default.fileExists(atPath: path) {
+                let p = Process(), out = Pipe()
+                p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+                p.arguments = ["-C", path, "status", "--porcelain"]
+                p.standardOutput = out
+                p.standardError = FileHandle.nullDevice
+                if (try? p.run()) != nil {
+                    let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+                    p.waitUntilExit()
+                    if p.terminationStatus == 0 { changes = text.split(separator: "\n").count }
+                }
+            }
+            DispatchQueue.main.async {
+                self.deleting = (worktree, DeleteQuestion(name: name, changes: changes))
+                self.deletingSince = Date()
+                self.refresh()
+            }
+        }
+    }
+
+    /// Step two. Orca removes the worktree and stops what runs in it; the branch stays. It is forced only when
+    /// the question said how many changed files go with it.
+    func confirmDelete() {
+        guard let d = deleting else { return }
+        deleting = nil
+        view.toast(tr("Eliminando \(d.question.name)…", "Deleting \(d.question.name)…"))
+        refresh()
+        guard mock == nil else { return }
+        run {
+            let force = (d.question.changes ?? 0) > 0
+            let r = orcaResult(["worktree", "rm", "--worktree", d.worktree] + (force ? ["--force"] : []), timeout: 60)
+            if r.result != nil { return (tr("Worktree eliminado", "Worktree deleted"), Palette.done) }
+            return (tr("No se eliminó: \(r.error ?? "elimínalo desde Orca")", "Not deleted: \(r.error ?? "delete it in Orca")"), Palette.waiting)
+        }
+    }
+
+    func cancelDelete() {
+        deleting = nil
+        refresh()
     }
 
     func dictate() { press("cmd+e") }            // Orca's dictation shortcut: starts and stops it

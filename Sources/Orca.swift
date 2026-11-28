@@ -33,7 +33,10 @@ func log(_ msg: String) {
 
 /// Runs `orca <args> --json` and returns the `result` object, or nil with the error logged.
 @discardableResult
-func orca(_ args: [String], timeout: TimeInterval = 15) -> [String: Any]? {
+func orca(_ args: [String], timeout: TimeInterval = 15) -> [String: Any]? { orcaResult(args, timeout: timeout).result }
+
+/// The same, with Orca's own words for why it failed.
+func orcaResult(_ args: [String], timeout: TimeInterval = 15) -> (result: [String: Any]?, error: String?) {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: orcaBin)
     p.arguments = args + ["--json"]
@@ -43,19 +46,19 @@ func orca(_ args: [String], timeout: TimeInterval = 15) -> [String: Any]? {
     let out = Pipe()
     p.standardOutput = out
     p.standardError = FileHandle.nullDevice
-    do { try p.run() } catch { log("orca \(args.prefix(2).joined(separator: " ")): cannot run \(orcaBin)"); return nil }
+    do { try p.run() } catch { log("orca \(args.prefix(2).joined(separator: " ")): cannot run \(orcaBin)"); return (nil, "cannot run orca") }
     let timer = DispatchWorkItem { if p.isRunning { p.terminate() } }
     DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: timer)
     let data = out.fileHandleForReading.readDataToEndOfFile()
     p.waitUntilExit()
     timer.cancel()
     guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-        log("orca \(args.prefix(2).joined(separator: " ")): no JSON (exit \(p.terminationStatus))"); return nil
+        log("orca \(args.prefix(2).joined(separator: " ")): no JSON (exit \(p.terminationStatus))"); return (nil, "no answer")
     }
-    if obj["ok"] as? Bool == true { return obj["result"] as? [String: Any] ?? [:] }
+    if obj["ok"] as? Bool == true { return (obj["result"] as? [String: Any] ?? [:], nil) }
     let msg = (obj["error"] as? [String: Any])?["message"] as? String ?? "failed"
     log("orca \(args.prefix(2).joined(separator: " ")): \(msg)")
-    return nil
+    return (nil, msg)
 }
 
 /// Whether the last status read went through Orca's socket. The app polls faster when it did.

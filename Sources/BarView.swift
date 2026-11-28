@@ -4,6 +4,7 @@
 //   classic     agent pills on the left, the same buttons everywhere on the right
 //   agents      the agent pills alone, opened from the contextual bar's status button
 //   attention   an agent needs you: what it asks, and Sí / No / Ver
+//   confirm     the trash can was tapped: which worktree goes, what is lost with it, and ✕ / Delete
 //   offline     Orca is closed or not answering
 // Layouts are rebuilt only when their structure changes. Text that changes while an agent works is written
 // into the existing views, so a button is never replaced under the finger that is pressing it.
@@ -15,6 +16,7 @@ enum Palette {
     static let done = NSColor(srgbRed: 0.20, green: 0.83, blue: 0.60, alpha: 1)
     static let idle = NSColor(srgbRed: 0.62, green: 0.62, blue: 0.65, alpha: 1)
     static let recording = NSColor(srgbRed: 0.70, green: 0.15, blue: 0.12, alpha: 1)
+    static let danger = NSColor(srgbRed: 0.97, green: 0.44, blue: 0.44, alpha: 1)
     static func color(_ k: Kind) -> NSColor { [waiting, working, done, idle][k.rawValue] }
 }
 
@@ -30,6 +32,14 @@ struct BarModel: Equatable {
     var buttons: [BarAction] = []   // the buttons for what is on screen (contextual) or the fixed set (classic)
     var trash: BarAction?           // deletes the worktree on screen; nil when it cannot be deleted
     var menu: [BarAction] = []      // the open second row; empty when none is open
+    var deleting: DeleteQuestion?   // the trash can was tapped and the bar is asking
+}
+
+/// "Delete this worktree?", as the bar asks it.
+struct DeleteQuestion: Equatable {
+    var name = ""
+    /// Files with changes that are not committed, which go with the worktree; nil when they could not be counted.
+    var changes: Int?
 }
 
 protocol BarActions: AnyObject {
@@ -43,6 +53,8 @@ protocol BarActions: AnyObject {
     func sendDictation()
     func toggleAgents()
     func closeMenu()
+    func confirmDelete()
+    func cancelDelete()
     func toggleWidth()
     func openOrca()
 }
@@ -254,10 +266,11 @@ final class BarView: NSView {
 
     // MARK: render
 
-    private enum Layout: String { case offline, attention, menu, agents, recording, contextual, classic }
+    private enum Layout: String { case offline, confirm, attention, menu, agents, recording, contextual, classic }
 
     private func layout(for m: BarModel) -> Layout {
         if !m.orcaRunning || !m.snapshot.online { return .offline }
+        if m.deleting != nil { return .confirm }   // the user has just asked: it comes before an agent's question
         if m.attention != nil { return .attention }
         if !m.menu.isEmpty { return .menu }
         if !m.contextual { return .classic }
@@ -271,6 +284,7 @@ final class BarView: NSView {
         var parts = [l.rawValue, "\(m.wide)"]
         switch l {
         case .offline: parts.append("\(m.orcaRunning)")
+        case .confirm: if let d = m.deleting { parts += [d.name, "\(d.changes ?? -1)"] }
         case .attention: if let a = m.attention { parts += [a.key, a.title, a.ask, "\(a.canAnswerYesNo)", "\(m.moreWaiting)"] }
         case .classic: parts += ["\(m.snapshot.visible.isEmpty)"] + m.buttons.map(\.id)
         case .contextual: parts += [m.snapshot.focus.kind.rawValue] + m.buttons.map { $0.id + $0.title }
@@ -287,6 +301,7 @@ final class BarView: NSView {
             micState = ""; statusState = ""
             switch l {
             case .offline: buildOffline(m)
+            case .confirm: buildConfirm(m.deleting!, m)
             case .attention: buildAttention(m.attention!, m)
             case .classic: buildClassic(m)
             case .menu: buildMenu(m)
@@ -336,6 +351,22 @@ final class BarView: NSView {
         }
         // "Later": back to the bar; the agent stays amber there until it is answered.
         row.addArrangedSubview(button(symbol: "xmark", width: 44) { [weak self] in self?.actions?.later(a) })
+    }
+
+    /// The double check before a worktree is deleted. ✕ comes first and is the bigger target of the two.
+    private func buildConfirm(_ d: DeleteQuestion, _ m: BarModel) {
+        let i = InfoView(showsDot: true)
+        let lost: String
+        switch d.changes {
+        case nil: lost = tr("No se han podido comprobar sus cambios sin confirmar", "Its uncommitted changes could not be checked")
+        case 0: lost = tr("Sin cambios pendientes. La rama se conserva", "No pending changes. The branch is kept")
+        case let n?: lost = tr(n == 1 ? "Se pierde 1 archivo con cambios sin confirmar" : "Se pierden \(n) archivos con cambios sin confirmar",
+                               n == 1 ? "1 file with uncommitted changes will be lost" : "\(n) files with uncommitted changes will be lost")
+        }
+        i.show(top: "\(tr("¿Eliminar el worktree?", "Delete the worktree?")) · \(d.name)".uppercased(), color: Palette.danger, bottom: lost)
+        row.addArrangedSubview(i)
+        row.addArrangedSubview(button(symbol: "xmark", width: m.wide ? 96 : 64) { [weak self] in self?.actions?.cancelDelete() })
+        row.addArrangedSubview(button(m.wide ? tr("Eliminar", "Delete") : "", symbol: "trash", bezel: Palette.recording, width: m.wide ? 140 : 64) { [weak self] in self?.actions?.confirmDelete() })
     }
 
     private func buildClassic(_ m: BarModel) {
