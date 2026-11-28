@@ -1,0 +1,41 @@
+# Builds the app the way a user's Mac does and starts it, on Intel and Apple silicon machines. None of them has
+# a Touch Bar: this says the source compiles with each compiler, that the macOS has the private calls the bar
+# depends on (dev/probe.swift), and that the app starts and quits cleanly there.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.os }}${{ matrix.xcode && format(' · Xcode {0}', matrix.xcode) || '' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, xcode: '16.0' }   # the oldest compiler these machines still have (Swift 6.0)
+          - { os: macos-15-intel }
+          - { os: macos-26-intel }
+          - { os: macos-15 }
+          - { os: macos-26 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick Xcode
+        if: matrix.xcode
+        run: sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode }}.app"
+      - name: Machine
+        run: sw_vers && uname -m && sysctl -n hw.model && xcrun swiftc --version
+      - name: Private calls the bar needs
+        run: mkdir -p build && xcrun swiftc -O -o build/probe dev/probe.swift && build/probe
+      - name: Build
+        run: ./build.sh
+      - name: Start with mock data and quit
+        run: |
+          OTB_MOCK=home OTB_FORCE=1 OTB_EXIT_AFTER=5 "build/Orca Touch Bar.app/Contents/MacOS/OrcaTouchBar"
+          tail -n 3 ~/Library/Logs/OrcaTouchBar.log
+          ! grep -q "no longer has the system Touch Bar calls" ~/Library/Logs/OrcaTouchBar.log
+      - name: Plugin worker
+        run: node --check plugin/worker.mjs

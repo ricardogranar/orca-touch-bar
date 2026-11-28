@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "touch-bar",
+  "name": "Touch Bar for Orca",
+  "version": "0.1.3",
+  "description": "Orca on the MacBook Pro Touch Bar: one tap for a new worktree, agent or terminal, search and dictation, and a bar that follows the tab on screen and tells you which agents need you.",
+  "author": {
+    "name": "Ricardo Graña",
+    "url": "https://github.com/ricardogranar"
+  },
+  "repository": "https://github.com/ricardogranar/orca-touch-bar",
+  "homepage": "https://github.com/ricardogranar/orca-touch-bar",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "cover": {
+    "path": "media/cover.jpg",
+    "alt": "A MacBook Pro keyboard with Orca on its Touch Bar, and on its screen the Macs it works on"
+  },
+  "screenshots": [
+    {
+      "path": "media/screenshots/needs-you.jpg",
+      "alt": "The Touch Bar asking whether an agent may run a command, with No and Yes buttons",
+      "caption": "An agent needs you"
+    },
+    {
+      "path": "media/screenshots/agents.jpg",
+      "alt": "The Touch Bar listing four agents with what each one is doing",
+      "caption": "Every agent, most urgent first"
+    },
+    {
+      "path": "media/screenshots/diff.jpg",
+      "alt": "The Touch Bar in a diff, with previous change and next change buttons",
+      "caption": "It follows the tab on screen"
+    },
+    {
+      "path": "media/screenshots/dictating.jpg",
+      "alt": "The Touch Bar while dictating: a red stop button with a timer",
+      "caption": "Dictation"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "main": "plugin/worker.mjs",
+  "contributes": {
+    "commands": [
+      {
+        "id": "touchBar.status",
+        "title": "Touch Bar: Status"
+      },
+      {
+        "id": "touchBar.rebuild",
+        "title": "Touch Bar: Rebuild and restart"
+      },
+      {
+        "id": "touchBar.signingIdentity",
+        "title": "Touch Bar: Create a signing identity (keeps the Accessibility permission across updates)"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "touch-bar",
+        "text": "Touch Bar",
+        "tooltip": "Touch Bar for Orca",
+        "command": "touchBar.status"
+      }
+    ]
+  }
+}
