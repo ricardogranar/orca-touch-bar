@@ -1,13 +1,26 @@
 # Orca Touch Bar
 
-Puts [Orca](https://github.com/stablyai/orca) on the MacBook Pro Touch Bar. The bar follows what you have on
-screen in Orca (an agent, a terminal, a diff, a browser tab) and shows the buttons for it, tells you which agents
-need you, and starts dictation with one tap. It appears by itself when Orca is the active app and gives the strip
-back when you switch away. Companion to [Orca Deck](https://github.com/ricardogranar/orca-deck).
+**[Orca](https://github.com/stablyai/orca) on the MacBook Pro Touch Bar.** One tap for what takes a shortcut or
+two or three clicks in Orca, on a bar that follows what you have on screen.
 
-![Twenty seconds of the bar: a new worktree, terminal and agent with one tap each, a dictated prompt, the buttons following the tab on screen, and a Yes to an agent that asks](docs/promo.gif)
+![A MacBook Pro keyboard with Orca on its Touch Bar, and the MacBook Pro models it works on](media/cover.jpg)
 
-![A MacBook Pro keyboard with Orca on its Touch Bar](media/cover.jpg)
+- **One tap** for a new worktree, a new agent or a new terminal, for search and for dictation.
+- **It follows the tab on screen**: an agent, a terminal, a diff and a browser tab each get their own buttons.
+- **It tells you which agents need you**, and a permission prompt can be answered from the bar.
+
+The bar appears by itself when Orca is the active app and gives the strip back when you switch away.
+
+**To install it**, [open it in Orca](https://orca.dev/plugins/ricardogranar.touch-bar?catalog=community) or run
+`orca plugin install ricardogranar/orca-touch-bar`. It works on every MacBook Pro with a Touch Bar that runs
+Orca: see [Compatibility](#compatibility), and [Install](#install) for the details.
+
+## Twenty seconds of it
+
+A new worktree, a terminal and an agent with one tap each, a dictated prompt, the buttons changing with the tab
+on screen, and a Yes to an agent that asks.
+
+![Twenty seconds of the bar in use](docs/promo.gif)
 
 ## The contextual layout (default)
 
@@ -268,3 +281,5 @@ Every MacBook Pro with a Touch Bar that can run Orca. Orca itself needs macOS 13
 ## License
 
 [MIT](LICENSE). An independent project: it is not made or endorsed by the authors of Orca.
+
+Its companion is [Orca Deck](https://github.com/ricardogranar/orca-deck).
